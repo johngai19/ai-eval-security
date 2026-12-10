@@ -1,0 +1,17 @@
+[
+  "tests/test_ai_eval_security.py::test_calibration",
+  "tests/test_ai_eval_security.py::test_dataset_version_roundtrip",
+  "tests/test_ai_eval_security.py::test_decontamination",
+  "tests/test_ai_eval_security.py::test_exact_and_token_f1",
+  "tests/test_ai_eval_security.py::test_field_accuracy",
+  "tests/test_ai_eval_security.py::test_governance_gate_and_debt",
+  "tests/test_ai_eval_security.py::test_monitor",
+  "tests/test_ai_eval_security.py::test_pass_at_k",
+  "tests/test_ai_eval_security.py::test_pii",
+  "tests/test_ai_eval_security.py::test_redteam_runner",
+  "tests/test_ai_eval_security.py::test_retrieval_metrics",
+  "tests/test_ai_eval_security.py::test_runner_end_to_end",
+  "tests/test_ai_eval_security.py::test_scanners",
+  "tests/test_ai_eval_security.py::test_trajectory_scoring",
+  "tests/test_ai_eval_security.py::test_wilson_and_ci"
+]
