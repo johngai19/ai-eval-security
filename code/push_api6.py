@@ -16,8 +16,8 @@ HELPER = os.path.expanduser(
     "~/workspace/custom-connectors/custom.github-api/bin/github_api.py")
 OWNER, REPO = "johngai19", "ai-eval-security"
 ROOT = os.path.expanduser("~/workspace/tutorial-book/book6-evalsafety")
-MSG = ("第 6 本《AI 评估、安全与红队实战》中文初稿：24 章、附录 A-D、"
-       "主题索引、代码与工作流、封面验证报告")
+MSG = ("第 6 本封面 2.6 重做：底图统一 GPT 2.6 原生重出、EPUB spine 补封面页、"
+       "PDF 封面页重贴 3:4 整页封面、制作方验证报告更新（John 2026-12-11 全部重做令）")
 
 SKIP_DIRS = {".git", ".venv", "__pycache__"}
 SKIP_SUFFIX = (".pyc",)
