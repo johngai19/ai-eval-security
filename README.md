@@ -21,4 +21,4 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 
 ## 作者
 
-晚灯
+John Wei
