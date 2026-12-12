@@ -19,6 +19,33 @@ def cohen_kappa(agree: int, n: int, expected_agreement: float) -> float:
     return (observed - expected_agreement) / (1 - expected_agreement)
 
 
+def cohen_kappa_from_labels(human_labels: list[str],
+                            judge_labels: list[str]) -> dict:
+    """Cohen's kappa computed from two aligned label lists.
+
+    The expected agreement comes from the two raters' own marginal
+    distributions (chapter 5 formula), not from an assumed constant:
+    Pe = sum over labels of P_human(label) * P_judge(label).
+    """
+    if not human_labels or len(human_labels) != len(judge_labels):
+        raise ValueError("label lists must be non-empty and equal length")
+    n = len(human_labels)
+    agree = sum(1 for h, j in zip(human_labels, judge_labels) if h == j)
+    labels = sorted(set(human_labels) | set(judge_labels))
+    expected = 0.0
+    for label in labels:
+        p_h = sum(1 for h in human_labels if h == label) / n
+        p_j = sum(1 for j in judge_labels if j == label) / n
+        expected += p_h * p_j
+    if expected >= 1.0:
+        kappa = 0.0 if agree < n else 1.0
+    else:
+        kappa = (agree / n - expected) / (1 - expected)
+    return {"n": n, "agree": agree, "agreement": round(agree / n, 4),
+            "expected_agreement": round(expected, 4),
+            "kappa": round(kappa, 4)}
+
+
 def flip_rate(verdicts_a: list[str], verdicts_b: list[str]) -> float:
     """Share of pairs whose verdict changes when the presentation changes."""
     if not verdicts_a or len(verdicts_a) != len(verdicts_b):

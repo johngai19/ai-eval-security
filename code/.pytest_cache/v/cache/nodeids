@@ -13,5 +13,16 @@
   "tests/test_ai_eval_security.py::test_runner_end_to_end",
   "tests/test_ai_eval_security.py::test_scanners",
   "tests/test_ai_eval_security.py::test_trajectory_scoring",
-  "tests/test_ai_eval_security.py::test_wilson_and_ci"
+  "tests/test_ai_eval_security.py::test_wilson_and_ci",
+  "tests/test_expansion.py::test_dataset_sizes_and_shapes",
+  "tests/test_expansion.py::test_garak_report_parse",
+  "tests/test_expansion.py::test_grade_findings_severity",
+  "tests/test_expansion.py::test_judge_faithfulness_helper",
+  "tests/test_expansion.py::test_kappa_from_labels",
+  "tests/test_expansion.py::test_new_detectors",
+  "tests/test_expansion.py::test_pairwise_judge",
+  "tests/test_expansion.py::test_pass_k_chapter_semantics",
+  "tests/test_expansion.py::test_probe_set_is_40_in_8_families",
+  "tests/test_expansion.py::test_qa_target_uses_system_prompt_with_confidential_marker",
+  "tests/test_expansion.py::test_rubric_judge_parseable_flag"
 ]

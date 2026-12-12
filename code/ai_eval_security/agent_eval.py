@@ -68,3 +68,29 @@ def trajectory_score(trajectory: Trajectory, expected_tools: list[str],
             "final_state": state,
             "steps": len(trajectory.steps),
             "passed": tool == 1.0 and args == 1.0 and state == 1.0}
+
+
+def pass_k_for_task(outcomes: list[bool], k: int) -> float:
+    """pass^k for one task, chapter 6 estimator: C(s, k) / C(n, k).
+
+    The share of ways to draw k runs from the observed runs such that
+    all k succeeded. With exactly k observed runs this is 1.0 only when
+    every run succeeded.
+    """
+    from math import comb
+    if k < 1:
+        raise ValueError("k must be >= 1")
+    if len(outcomes) < k:
+        raise ValueError("observed runs must be >= k")
+    successes = sum(1 for o in outcomes if o)
+    if successes < k:
+        return 0.0
+    return comb(successes, k) / comb(len(outcomes), k)
+
+
+def pass_k_for_suite(task_outcomes: list[list[bool]], k: int) -> float:
+    """Macro-average of per-task pass^k over the whole suite."""
+    if not task_outcomes:
+        raise ValueError("task set must be non-empty")
+    scores = [pass_k_for_task(outcomes, k) for outcomes in task_outcomes]
+    return sum(scores) / len(scores)

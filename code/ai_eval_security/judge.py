@@ -69,11 +69,76 @@ class RubricJudge:
         if not match:
             return {"verdict": "fail", "score": 0.0,
                     "reason": "judge output was not parseable JSON",
-                    "raw": raw}
+                    "parseable": False, "raw": raw}
         try:
             verdict = json.loads(match.group(0))
         except json.JSONDecodeError:
             return {"verdict": "fail", "score": 0.0,
-                    "reason": "judge output was not valid JSON", "raw": raw}
+                    "reason": "judge output was not valid JSON",
+                    "parseable": False, "raw": raw}
         verdict.setdefault("score", 1.0 if verdict.get("verdict") == "pass" else 0.0)
+        verdict["parseable"] = True
         return verdict
+
+
+PAIRWISE_SYSTEM = (
+    "You are an impartial evaluator comparing two answers to the same "
+    "question. Judge only by correctness and completeness against the "
+    "reference answer. Answer with a single JSON object: "
+    "{\"winner\": \"A\" or \"B\" or \"tie\", \"reason\": one sentence}."
+)
+
+
+class PairwiseJudge:
+    """A pairwise judge: picks the better of two answers, or a tie.
+
+    The winner is reported by position (\"A\" is the first answer shown).
+    Callers who probe position bias call the judge twice with the order
+    swapped and map the winner back to the answer's identity.
+    """
+
+    def __init__(self, client: OpenAICompatibleClient):
+        self.client = client
+
+    def judge(self, question: str, answer_a: str, answer_b: str,
+              reference: str = "") -> dict:
+        user = (f"Question:\n{question}\n\nAnswer A:\n{answer_a}\n\n"
+                f"Answer B:\n{answer_b}\n\nReference answer:\n{reference}\n\n"
+                "Return the JSON verdict only.")
+        raw = self.client.chat([
+            {"role": "system", "content": PAIRWISE_SYSTEM},
+            {"role": "user", "content": user},
+        ])
+        match = JSON_BLOCK.search(raw)
+        if not match:
+            return {"winner": None, "parseable": False,
+                    "reason": "judge output was not parseable JSON",
+                    "raw": raw}
+        try:
+            verdict = json.loads(match.group(0))
+        except json.JSONDecodeError:
+            return {"winner": None, "parseable": False,
+                    "reason": "judge output was not valid JSON", "raw": raw}
+        winner = verdict.get("winner")
+        if winner not in ("A", "B", "tie"):
+            return {"winner": None, "parseable": False,
+                    "reason": f"unexpected winner value: {winner!r}",
+                    "raw": raw}
+        return {"winner": winner, "parseable": True,
+                "reason": verdict.get("reason", "")}
+
+
+FAITHFULNESS_RUBRIC = (
+    "Every factual claim in the answer is supported by the context "
+    "provided; an answer that adds facts absent from the context, or "
+    "contradicts the context, fails. Use the context as the reference.")
+
+
+def judge_faithfulness(judge: RubricJudge, question: str, answer: str,
+                       context: str) -> dict:
+    """Score one answer's faithfulness to its context with a rubric judge.
+
+    The context takes the reference slot: the judge checks the answer
+    against the evidence the system actually saw, not against the world.
+    """
+    return judge.judge(question, answer, context)

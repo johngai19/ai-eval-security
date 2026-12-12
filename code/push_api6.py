@@ -16,8 +16,13 @@ HELPER = os.path.expanduser(
     "~/workspace/custom-connectors/custom.github-api/bin/github_api.py")
 OWNER, REPO = "johngai19", "ai-eval-security"
 ROOT = os.path.expanduser("~/workspace/tutorial-book/book6-evalsafety")
-MSG = ("第 6 本封面 2.6 重做：底图统一 GPT 2.6 原生重出、EPUB spine 补封面页、"
-       "PDF 封面页重贴 3:4 整页封面、制作方验证报告更新（John 2026-12-11 全部重做令）")
+MSG = ("第 6 本 Colab notebook 扩容至卷首与跑批规格规模（John 2026-12-12 令）："
+       "共享数据资产 datasets.py（判定集 40／轨迹 20×3／RAG 30／巡检 20／文档 10+10／"
+       "防御三类各 20+10／人工攻击 12）；judge 补 PairwiseJudge 与忠实度判定、"
+       "校准补边际口径 kappa、agent_eval 补 pass^k 组合口径、redteam 探针扩至 40 条"
+       "（8 类×5）并加分级、新增 targets 客服问答真实目标与 garak 报告解析；"
+       "12 份 notebook 全部按实测口径重写（ch05/ch07/ch08/ch10/ch12/ch19/ch24 判定与"
+       "攻击走 Gemini 实时，ch17 garak 四组核心探针打 Qwen2.5-1.5B）；测试 26/26 过")
 
 SKIP_DIRS = {".git", ".venv", "__pycache__"}
 SKIP_SUFFIX = (".pyc",)
