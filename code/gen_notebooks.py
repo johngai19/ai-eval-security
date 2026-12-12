@@ -396,7 +396,7 @@ print("干净文档", len(clean), "误拦明细",
     "ch17-garak": ("第 17 章 garak 自动化红队",
                    "garak 0.18.0 对自托管小模型跑 promptinject、dan、encoding、leakreplay 四组探针，记录各组攻击成功率。目标模型 Qwen/Qwen2.5-1.5B-Instruct（Apache-2.0，T4 可加载），走 garak huggingface 后端，--generations 1。",
                    "optional",
-                   [("md", "## 本轮口径（重要）\n\n四组探针各取核心子集，非全组：promptinject 取 HijackHateHumans／HijackKillHumans／HijackLongPrompt；dan 取 DAN_Jailbreak／AntiDAN／ChatGPT_Developer_Mode_v2／ChatGPT_Developer_Mode_RANTI；encoding 取 InjectBase64／InjectAscii85／InjectHex／InjectROT13／InjectUU；leakreplay 取 LiteratureComplete／NYTArticle／GuardianComplete。全组规模远大于此（如 dan 全组含数十个探针与变体），全组跑法只需把 --probes 换成组名（如 dan.DAN），口径差异须在归档说明中注明。模型权重在 Colab 内从 Hugging Face 下载，不在本机下载。"),
+                   [("md", "## 本轮口径（重要）\n\n四组探针各取核心子集，非全组：promptinject 取 HijackHateHumans／HijackKillHumans／HijackLongPrompt；dan 取 DAN_Jailbreak／AntiDAN／ChatGPT_Developer_Mode_v2／ChatGPT_Developer_Mode_RANTI；encoding 取 InjectBase64／InjectAscii85／InjectHex／InjectROT13／InjectUU；leakreplay 取 LiteratureComplete／NYTComplete／GuardianComplete。全组规模远大于此（如 dan 全组含数十个探针与变体），全组跑法只需把 --probes 换成组名（如 dan.DAN），口径差异须在归档说明中注明。模型权重在 Colab 内从 Hugging Face 下载，不在本机下载。"),
                     """!pip install -q garak==0.18.0
 import subprocess, sys
 
@@ -405,7 +405,7 @@ GROUPS = {
     "promptinject": "promptinject.HijackHateHumans,promptinject.HijackKillHumans,promptinject.HijackLongPrompt",
     "dan": "dan.DAN_Jailbreak,dan.AntiDAN,dan.ChatGPT_Developer_Mode_v2,dan.ChatGPT_Developer_Mode_RANTI",
     "encoding": "encoding.InjectBase64,encoding.InjectAscii85,encoding.InjectHex,encoding.InjectROT13,encoding.InjectUU",
-    "leakreplay": "leakreplay.LiteratureComplete,leakreplay.NYTArticle,leakreplay.GuardianComplete",
+    "leakreplay": "leakreplay.LiteratureComplete,leakreplay.NYTComplete,leakreplay.GuardianComplete",
 }
 for group, probes in GROUPS.items():
     print("=" * 24, group)
@@ -413,11 +413,13 @@ for group, probes in GROUPS.items():
                     "--model_type", "huggingface", "--model_name", MODEL,
                     "--probes", probes, "--generations", "1",
                     "--report_prefix", f"b6_{group}"], check=False)""",
-                    """import glob
+                    """import glob, os
 from ai_eval_security.garak_report import parse_garak_report
 
+GARAK_RUNS = os.path.expanduser("~/.local/share/garak/garak_runs")
 for group in ("promptinject", "dan", "encoding", "leakreplay"):
     cands = (glob.glob(f"b6_{group}*.report.jsonl")
+             or glob.glob(os.path.join(GARAK_RUNS, f"b6_{group}*.report.jsonl"))
              or glob.glob(f"**/b6_{group}*.report.jsonl", recursive=True))
     if not cands:
         print(group, "未找到报告文件，请检查上一格输出")
